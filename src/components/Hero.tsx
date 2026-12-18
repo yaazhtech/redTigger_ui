@@ -10,7 +10,7 @@ const hero = require('../../assets/images/hero.png');
 export default function Hero({ onExplore, onJoin }: { onExplore: () => void; onJoin: () => void }) {
   const { phone, wide } = useLayout();
   return (
-    <LinearGradient colors={phone ? ['#fff', '#f4f8ff'] : ['#f7faff', '#dfeaff', '#2f6fe0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.2 }} style={{ overflow: 'hidden' }}>
+    <LinearGradient colors={phone ? ['#fff', '#f4f8ff'] : ['#f7faff', '#ffdfdf', '#efd2cd']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.2 }} style={{ overflow: 'hidden' }}>
       <View style={[s.inner, { paddingHorizontal: phone ? 16 : 24 }, wide ? s.rowWide : { minHeight: phone ? 250 : 340 }]}>
         <View style={[{ zIndex: 2, paddingVertical: phone ? 22 : 36 }, wide && { flex: 1.05 }]}>
           <Text style={[s.h1, phone && { fontSize: 34, lineHeight: 38 }]}>Connect.{'\n'}Collaborate. <Text style={{ color: colors.blue2 }}>Grow.</Text></Text>

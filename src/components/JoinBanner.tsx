@@ -9,10 +9,10 @@ import { colors } from '../constants/theme';
 export default function JoinBanner({ onPress }: { onPress: () => void }) {
   const { phone } = useLayout();
   return (
-    <LinearGradient colors={['#0b1f6b', colors.navy]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.band}>
+    <LinearGradient colors={['#730b0b', colors.navy]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.band}>
       <Image source={require('../../assets/images/crowd.png')} resizeMode="cover" style={s.crowd} />
       <View style={[s.in, phone && { flexDirection: 'column', alignItems: 'flex-start' }]}>
-        <Icon name="account-group" size={46} color="#3d93ff" />
+        <Icon name="account-group" size={46} color="#f8f8f8" />
         <View style={{ flex: 1 }}>
           <Text style={s.title}>Join Our Growing Community</Text>
           <Text style={s.text}>Be a part of Red Tigers and grow together.</Text>

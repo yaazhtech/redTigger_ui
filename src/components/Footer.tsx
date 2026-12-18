@@ -39,6 +39,6 @@ const s = StyleSheet.create({
   soc: { width: 34, height: 34, borderRadius: 8, backgroundColor: '#ffffff22', alignItems: 'center', justifyContent: 'center' },
   loc: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   locText: { color: '#fff', fontSize: 14, fontWeight: '500' },
-  legalBar: { backgroundColor: '#07123a', padding: 10 },
-  legal: { color: '#b8c5ee', fontSize: 12, textAlign: 'center' },
+  legalBar: { backgroundColor: '#730b0b', padding: 10 },
+  legal: { color: '#f3f4f5', fontSize: 12, textAlign: 'center' },
 });

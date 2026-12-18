@@ -57,7 +57,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 72, maxWidth, width: '100%', alignSelf: 'center' },
   menu: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   item: { color: '#fff', fontSize: 14, fontWeight: '500', paddingVertical: 6 },
-  on: { color: '#4da3ff', borderBottomWidth: 2, borderBottomColor: '#4da3ff' },
+  on: { color: '#ffffff', borderBottomWidth: 2, borderBottomColor: '#ffffff' },
   drop: { paddingHorizontal: 20, paddingBottom: 12 },
   dropItem: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: '#ffffff1f' },
   dropText: { color: '#fff', fontSize: 16, fontWeight: '500' },
