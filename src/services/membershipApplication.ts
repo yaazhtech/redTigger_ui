@@ -216,13 +216,14 @@ export async function sendLoginOtp(
   }
 }
 
-export async function verifyLoginOtp(
+
+  export async function verifyLoginOtp(
   email: string,
   otp: string
 ): Promise<{
   token: string;
   profile: Profile;
-}> {
+}> {  
 
   const res = await fetch(
     `${API_URL}/api/auth/verify-otp`,
@@ -243,7 +244,6 @@ export async function verifyLoginOtp(
   if (!res.ok) {
     throw new Error(
       data?.message ??
-      data?.error ??
       'Invalid or expired OTP.'
     );
   }
@@ -251,6 +251,11 @@ export async function verifyLoginOtp(
   if (!data?.token || !data?.profile) {
     throw new Error('Invalid login response.');
   }
+
+  console.log(
+    '[Login] Role:',
+    data.profile.role
+  );
 
   return data;
 }

@@ -26,7 +26,7 @@ export default function MembersPanel() {
         return (
           <Row key={p.id} title={`${p.fullName || p.email} · ${p.role}`} sub={`${p.email} · ${paid ? `fee paid ${year}` : `fee ${year} due`}`}>
             {!paid && <SmallButton label="Mark fee paid" onPress={() => run(() => backend.markFeePaid(p.id, year))} />}
-            {p.id !== user?.id && <SmallButton label={role === 'admin' ? 'Make admin' : 'Remove admin'} variant="ghost" onPress={() => run(() => backend.setRole(p.id, role))} />}
+            {p.id !== user?.id && <SmallButton label={user?.role === 'admin' ? 'Make admin' : 'Remove admin'} variant="ghost" onPress={() => run(() => backend.setRole(p.id, role))} />}
           </Row>
         );
       })}

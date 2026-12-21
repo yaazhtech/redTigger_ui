@@ -82,23 +82,28 @@ export function AuthProvider({
     },
 
     // Verify Login OTP
-    verifyLoginOtp: async (email, otp) => {
+  verifyLoginOtp: async (email, otp) => {
 
-      if (!backend.verifyLoginOtp) {
-        throw new Error(
-          'OTP verification is unavailable'
-        );
-      }
+  if (!backend.verifyLoginOtp) {
+    throw new Error(
+      'OTP verification unavailable'
+    );
+  }
 
-      const profile =
-        await backend.verifyLoginOtp(
-          email.trim().toLowerCase(),
-          otp.trim()
-        );
+  const profile = await backend.verifyLoginOtp(
+    email.trim().toLowerCase(),
+    otp.trim()
+  );
 
-      setUser(profile);
-    },
+  console.log('[Auth] Login successful');
+  console.log('[Auth] Role:', profile.role);
+  console.log(
+    '[Auth] Status:',
+    profile.membershipStatus
+  );
 
+  setUser(profile);
+},
     // Existing password login
     signIn: async (email, password) => {
 

@@ -25,7 +25,15 @@ export function createSpringBackend(url: string): Backend {
     if (!res.ok) throw new Error(data?.message ?? (res.status === 401 ? 'Please log in again' : `Request failed (${res.status})`));
     return data as T;
   };
-  const start = async (s: Session) => { await AsyncStorage.setItem(KEY, s.token); return s.profile; };
+  const start = async (session: Session) => {
+
+  await AsyncStorage.setItem(
+    KEY,
+    session.token
+  );
+
+  return session.profile;
+};
   const id = encodeURIComponent;
   const notYet = async (): Promise<never> => { throw new Error('Events are not connected to the server yet'); };
 
@@ -49,10 +57,22 @@ export function createSpringBackend(url: string): Backend {
      await sendLoginOtp(email);
    },
 
-     verifyLoginOtp: async (email: string, otp: string) => {
-     const session = await verifyLoginOtp(email, otp);
+    verifyLoginOtp: async (
+  email: string,
+  otp: string
+) => {
 
-     return start(session);},
-  
+  const session = await verifyLoginOtp(
+    email,
+    otp
+  );
+
+  console.log(
+    '[Spring] Login role:',
+    session.profile.role
+  );
+
+  return start(session);
+},
 }
 }
