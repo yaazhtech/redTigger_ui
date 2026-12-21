@@ -3,6 +3,10 @@ import { createMockBackend } from './mock';
 import { submitMembershipApplication } from '../membershipApplication';
 import type { Backend } from './types';
 import type { Profile } from '../../types';
+import {
+  sendLoginOtp,
+  verifyLoginOtp,
+} from '../membershipApplication';
 
 const KEY = 'rt.token';
 type Session = { token: string; profile: Profile };
@@ -40,5 +44,15 @@ export function createSpringBackend(url: string): Backend {
     listEvents: createMockBackend().listEvents, // demo events until there is an events API
     createEvent: notYet,
     deleteEvent: notYet,
-  };
+    sendLoginOtp: async (email: string) => {
+      console.log('Spring login OTP called:', email);
+     await sendLoginOtp(email);
+   },
+
+     verifyLoginOtp: async (email: string, otp: string) => {
+     const session = await verifyLoginOtp(email, otp);
+
+     return start(session);},
+  
+}
 }

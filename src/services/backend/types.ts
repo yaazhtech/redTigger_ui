@@ -21,4 +21,13 @@ export interface Backend {
   deleteEvent(id: string): Promise<void>;
   // everyone (members-only events are filtered by the server)
   listEvents(): Promise<ClubEvent[]>;
+
+ sendLoginOtp?: (
+  email: string
+) => Promise<void>;
+
+verifyLoginOtp?: (
+  email: string,
+  otp: string
+) => Promise<Profile>;
 }

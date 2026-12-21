@@ -1,4 +1,5 @@
 import type { MembershipApplication as A } from '../types/membership';
+import type { Profile } from '../types';
 
 const API_URL =
   process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
@@ -119,11 +120,13 @@ export async function verifyRegistrationOtp(
 ): Promise<void> {
   const res = await fetch(
     `${API_URL}/api/membership/verify-registration-otp`,
+   
     {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
+      
       body: JSON.stringify({
         email: email.trim().toLowerCase(),
         otp: otp.trim(),
@@ -180,4 +183,74 @@ export async function submitMembershipApplication(
         `Registration failed (${res.status}).`
     );
   }
+}
+
+// ==========================
+// SEND LOGIN OTP
+// ==========================
+export async function sendLoginOtp(
+  email: string
+): Promise<void> {
+
+  const res = await fetch(
+    `${API_URL}/api/auth/send-otp`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+      }),
+    }
+  );
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(
+      data?.message ??
+      data?.error ??
+      'Unable to send login OTP.'
+    );
+  }
+}
+
+export async function verifyLoginOtp(
+  email: string,
+  otp: string
+): Promise<{
+  token: string;
+  profile: Profile;
+}> {
+
+  const res = await fetch(
+    `${API_URL}/api/auth/verify-otp`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        otp: otp.trim(),
+      }),
+    }
+  );
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(
+      data?.message ??
+      data?.error ??
+      'Invalid or expired OTP.'
+    );
+  }
+
+  if (!data?.token || !data?.profile) {
+    throw new Error('Invalid login response.');
+  }
+
+  return data;
 }
