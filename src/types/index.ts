@@ -25,22 +25,59 @@ export type MembershipStatus = 'none' | 'pending' | 'active' | 'rejected';
 
 export type Profile = { id: string; email: string; fullName: string; role: Role; membershipStatus: MembershipStatus; feePaidYear: number | null; activated: boolean };
 
-export type ClubEvent = {
-  id: string;
-  title: string;
-  type: string;
-  place: string;
-  blurb: string;
-  startsAt: string;
-  membersOnly: boolean;
-};
 export type NewEvent = Omit<ClubEvent, 'id'>;
 
 export type NavItem = { label: string; route: AppRoute };
 export type Feature = { icon: string; title: string; text: string; route: AppRoute };
-export type EventItem = Omit<ClubEvent, 'startsAt' | 'membersOnly'> & {
+
+export type ApplicationForm = { name: string; email: string; note?: string };
+
+export type EventType =
+  | 'Networking'
+  | 'Cricket'
+  | 'Hackathon';
+
+export type ClubEvent = {
+  eventId: string;
+  title: string;
+  type: EventType;
+  date: string;
+  place: string;
+  description: string;
+  membersOnly: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string | null;
+};
+
+
+export type EventItem = Omit<
+  ClubEvent,
+  'startsAt' | 'membersOnly'
+> & {
   image: ImageSourcePropType;
   startsAt?: string;
   membersOnly?: boolean;
 };
-export type ApplicationForm = { name: string; email: string; note?: string };
+
+export type ApiClubEvent = {
+  eventId: string;
+  title: string;
+  type: EventType;
+  date: string;
+  place: string;
+  description: string;
+  membersOnly: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt?: string | null;
+};
+
+export type EventRequest = {
+  title: string;
+  type: EventType;
+  date: string;
+  place: string;
+  description: string;
+  membersOnly: boolean;
+};

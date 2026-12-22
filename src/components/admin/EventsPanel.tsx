@@ -1,61 +1,380 @@
-import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { Row, SmallButton, ErrorText } from './Row';
+import React, {
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
+
+import {
+   Alert,
+  View,
+  Text,
+  Switch,
+  Pressable,
+  Platform,
+} from 'react-native';
+
 import Field from '../Field';
 import { Card, Button, s } from '../ui';
-import useLoad from '../../hooks/useLoad';
-import { backend } from '../../services/backend';
-import { errMsg } from '../../utils/errors';
-import { dateDE } from '../../utils/format';
+import { Row, SmallButton, ErrorText } from './Row';
 import { colors } from '../../constants/theme';
 
-const TYPES = ['Networking', 'Cricket', 'Hackathon'];
+import {
+  createEvent,
+  getAdminEvents,
+  updateEvent,
+  deleteEvent,
+} from '../../services/eventService';
+
+import type {
+  ApiClubEvent,
+  EventRequest,
+  EventType,
+} from '../../types';
+
+const TYPES: EventType[] = [
+  'Networking',
+  'Cricket',
+  'Hackathon',
+];
+
+const EMPTY_FORM: EventRequest = {
+  title: '',
+  type: 'Networking',
+  date: '',
+  place: '',
+  description: '',
+  membersOnly: false,
+};
 
 export default function EventsPanel() {
-  const { data, error, reload } = useLoad(() => backend.listEvents(), []);
-  const [f, setF] = useState({ title: '', type: 'Networking', place: 'Wiesbaden', date: '', blurb: '', membersOnly: false });
-  const [err, setErr] = useState('');
-  const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF({ ...f, [k]: v });
 
-  const create = async () => {
-    setErr('');
-    const d = new Date(`${f.date}T18:00:00`);
-    if (f.title.trim().length < 3) return setErr('Enter a title');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date) || isNaN(d.getTime())) return setErr('Date format: YYYY-MM-DD');
+  const [events, setEvents] =
+    useState<ApiClubEvent[]>([]);
+
+  const [form, setForm] =
+    useState<EventRequest>({ ...EMPTY_FORM });
+
+  const [editingId, setEditingId] =
+    useState<string | null>(null);
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const loadEvents = useCallback(async () => {
+
     try {
-      await backend.createEvent({ title: f.title.trim(), type: f.type, place: f.place.trim() || 'Wiesbaden', blurb: f.blurb.trim(), startsAt: d.toISOString(), membersOnly: f.membersOnly });
-      setF({ ...f, title: '', date: '', blurb: '' }); reload();
-    } catch (e) { setErr(errMsg(e)); }
+      const data = await getAdminEvents();
+
+      console.log('ADMIN EVENTS:', data);
+      
+      setEvents(data ?? []);
+
+
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Unable to load events'
+      );
+    }
+
+  }, []);
+
+  useEffect(() => {
+    void loadEvents();
+  }, [loadEvents]);
+
+  const resetForm = () => {
+    setForm({ ...EMPTY_FORM });
+    setEditingId(null);
+    setError('');
   };
-  const remove = async (id: string) => { setErr(''); try { await backend.deleteEvent(id); reload(); } catch (e) { setErr(errMsg(e)); } };
+
+  const saveEvent = async () => {
+
+    if (busy) return;
+
+    setError('');
+
+    if (
+      !form.title.trim() ||
+      !form.date.trim() ||
+      !form.place.trim()
+    ) {
+      setError('Please complete all required fields');
+      return;
+    }
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date)) {
+      setError('Enter date in YYYY-MM-DD format');
+      return;
+    }
+
+    const payload: EventRequest = {
+      title: form.title.trim(),
+      type: form.type,
+      date: form.date.trim(),
+      place: form.place.trim(),
+      description: form.description.trim(),
+      membersOnly: form.membersOnly,
+    };
+
+    setBusy(true);
+
+    try {
+
+      if (editingId) {
+        await updateEvent(editingId, payload);
+      } else {
+        await createEvent(payload);
+      }
+
+      resetForm();
+      await loadEvents();
+
+    } catch (e) {
+
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Unable to save event'
+      );
+
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const editEvent = (event: ApiClubEvent) => {
+
+    setEditingId(event.eventId);
+
+    setForm({
+      title: event.title,
+      type: event.type,
+      date: event.date,
+      place: event.place,
+      description: event.description ?? '',
+      membersOnly: event.membersOnly,
+    });
+
+    setError('');
+  };
+
+const removeEvent = (event: ApiClubEvent) => {
+
+  const confirmDelete = async () => {
+
+    try {
+
+      setError('');
+
+      console.log('Deleting event:', event.eventId);
+
+      const response = await deleteEvent(event.eventId);
+
+      console.log('Delete response:', response.message);
+
+      if (editingId === event.eventId) {
+        resetForm();
+      }
+
+      await loadEvents();
+
+    } catch (e) {
+
+      console.error('Delete event error:', e);
+
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Unable to delete event'
+      );
+    }
+  };
+
+  // Browser confirmation
+  if (Platform.OS === 'web') {
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${event.title}"?`
+    );
+
+    if (confirmed) {
+      void confirmDelete();
+    }
+
+    return;
+  }
+
+  // Android / iOS confirmation
+  Alert.alert(
+    'Delete Event',
+    `Are you sure you want to delete "${event.title}"?`,
+    [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          void confirmDelete();
+        },
+      },
+    ]
+  );
+};
 
   return (
-    <View style={{ gap: 10 }}>
-      <Card style={{ padding: 18, gap: 10 }}>
-        <Text style={s.title}>New event</Text>
-        <Field label="Title" value={f.title} onChangeText={set('title')} />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {TYPES.map((t) => (
-            <Pressable key={t} onPress={() => set('type')(t)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: f.type === t ? colors.blue : colors.tint }}>
-              <Text style={{ color: f.type === t ? '#fff' : colors.navy, fontWeight: '600', fontSize: 13 }}>{t}</Text>
+    <View style={{ gap: 14 }}>
+
+      <Card style={{ padding: 16, gap: 12 }}>
+
+        <Text style={s.title}>
+          {editingId ? 'Edit Event' : 'Create Event'}
+        </Text>
+
+        <ErrorText text={error} />
+
+        <Field
+          label="Event Title"
+          value={form.title}
+          onChangeText={(title) =>
+            setForm({ ...form, title })
+          }
+        />
+
+        <Text style={s.title}>Event Type</Text>
+
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: 8,
+          }}
+        >
+          {TYPES.map((type) => (
+            <Pressable
+              key={type}
+              onPress={() =>
+                setForm({ ...form, type })
+              }
+              style={{
+                padding: 10,
+                borderRadius: 20,
+                backgroundColor:
+                  form.type === type
+                    ? colors.navy
+                    : colors.tint,
+              }}
+            >
+              <Text
+                style={{
+                  color:
+                    form.type === type
+                      ? '#ffffff'
+                      : colors.navy,
+                }}
+              >
+                {type}
+              </Text>
             </Pressable>
           ))}
         </View>
-        <Field label="Date (YYYY-MM-DD)" value={f.date} onChangeText={set('date')} autoCapitalize="none" />
-        <Field label="Place" value={f.place} onChangeText={set('place')} />
-        <Field label="Description" value={f.blurb} onChangeText={set('blurb')} multiline />
-        <Pressable onPress={() => set('membersOnly')(!f.membersOnly)} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <View style={{ width: 20, height: 20, borderRadius: 5, borderWidth: 2, borderColor: colors.blue, backgroundColor: f.membersOnly ? colors.blue : '#fff' }} />
-          <Text style={s.body}>Members only</Text>
-        </Pressable>
-        <ErrorText text={err || error} />
-        <Button label="Create event" variant="blue" onPress={create} style={{ alignSelf: 'flex-start' }} />
+
+        <Field
+          label="Event Date"
+          placeholder="YYYY-MM-DD"
+          value={form.date}
+          onChangeText={(date) =>
+            setForm({ ...form, date })
+          }
+        />
+
+        <Field
+          label="Place"
+          value={form.place}
+          onChangeText={(place) =>
+            setForm({ ...form, place })
+          }
+        />
+
+        <Field
+          label="Description"
+          multiline
+          value={form.description}
+          onChangeText={(description) =>
+            setForm({ ...form, description })
+          }
+        />
+
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Text style={s.title}>Members Only</Text>
+
+          <Switch
+            value={form.membersOnly}
+            onValueChange={(membersOnly) =>
+              setForm({ ...form, membersOnly })
+            }
+          />
+        </View>
+
+        <Button
+          label={
+            busy
+              ? 'Saving...'
+              : editingId
+              ? 'Update Event'
+              : 'Create Event'
+          }
+          onPress={saveEvent}
+        />
+
+        {editingId && (
+          <Button
+            label="Cancel Edit"
+            variant="ghost"
+            onPress={resetForm}
+          />
+        )}
+
       </Card>
-      {(data ?? []).map((e) => (
-        <Row key={e.id} title={e.title} sub={`${dateDE(e.startsAt)} · ${e.place}${e.membersOnly ? ' · members only' : ''}`}>
-          <SmallButton label="Delete" variant="ghost" onPress={() => remove(e.id)} />
+
+      <Text style={s.title}>Manage Events</Text>
+
+      {events.length === 0 && (
+        <Text style={s.body}>No events available.</Text>
+      )}
+
+      {events.map((event) => (
+        <Row
+          key={event.eventId}
+          title={event.title}
+          sub={`${event.type} | ${event.date} | ${event.place}`}
+        >
+
+          <SmallButton
+            label="Edit"
+            onPress={() => editEvent(event)}
+          />
+
+          <SmallButton
+            label="Delete"
+            variant="ghost"
+            onPress={() => removeEvent(event)}
+          />
+
         </Row>
       ))}
+
     </View>
   );
 }
