@@ -1,12 +1,21 @@
 import React from 'react';
 import { Platform } from 'react-native';
-import { NavigationContainer, type LinkingOptions } from '@react-navigation/native';
+
+import {
+  NavigationContainer,
+  type LinkingOptions,
+} from '@react-navigation/native';
+
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import type { TabParamList, RootStackParamList } from '../types';
+
+import type {
+  TabParamList,
+  RootStackParamList,
+} from '../types';
+
 import { colors } from '../constants/theme';
-import useLayout from '../hooks/useLayout';
 
 import HomeScreen from '../screens/HomeScreen';
 import EventsScreen from '../screens/EventsScreen';
@@ -25,35 +34,87 @@ import AdminScreen from '../screens/AdminScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
-const TABS: [keyof TabParamList, React.ComponentType, IconName][] = [
-  ['Home', HomeScreen, 'home'], ['Events', EventsScreen, 'calendar-month-outline'],
-  ['Cricket', CricketScreen, 'cricket'], ['Membership', MembershipScreen, 'account-group-outline'],
+const TABS: [
+  keyof TabParamList,
+  React.ComponentType,
+  IconName
+][] = [
+  ['Home', HomeScreen, 'home'],
+  ['Events', EventsScreen, 'calendar-month-outline'],
+  ['Cricket', CricketScreen, 'cricket'],
+  ['Membership', MembershipScreen, 'account-group-outline'],
   ['More', MoreScreen, 'dots-horizontal'],
 ];
 
 function Tabs() {
-  const { wide } = useLayout();
   return (
-    <Tab.Navigator screenOptions={{
-      headerShown: false, tabBarActiveTintColor: colors.blue, tabBarInactiveTintColor: colors.muted,
-      tabBarStyle: wide ? { display: 'none' } : { backgroundColor: '#fff' },   // wide screens use the header menu
-    }}>
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.blue,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarStyle: {
+          display: 'none',
+        },
+      }}
+    >
       {TABS.map(([name, comp, icon]) => (
-        <Tab.Screen key={name} name={name} component={comp}
-          options={{ tabBarIcon: ({ color, size }) => <Icon name={icon} size={size} color={color} /> }} />
+        <Tab.Screen
+          key={name}
+          name={name}
+          component={comp}
+          options={{
+            tabBarIcon: ({ color, size }) => (
+              <Icon
+                name={icon}
+                size={size}
+                color={color}
+              />
+            ),
+          }}
+        />
       ))}
     </Tab.Navigator>
   );
 }
 
-const linking: LinkingOptions<RootStackParamList> = { prefixes: [], config: { screens: { Tabs: { screens: { Home: '', Events: 'events', Cricket: 'cricket', Membership: 'membership', More: 'more' } }, About: 'about', TechNetwork: 'tech-network', Contact: 'contact', Legal: 'legal', Login: 'login', Register: 'register', Account: 'account', MemberArea: 'member-area', Admin: 'admin' } } };
+const linking: LinkingOptions<RootStackParamList> = {
+  prefixes: [],
+  config: {
+    screens: {
+      Tabs: {
+        screens: {
+          Home: '',
+          Events: 'events',
+          Cricket: 'cricket',
+          Membership: 'membership',
+          More: 'more',
+        },
+      },
+      About: 'about',
+      TechNetwork: 'tech-network',
+      Contact: 'contact',
+      Legal: 'legal',
+      Login: 'login',
+      Register: 'register',
+      Account: 'account',
+      MemberArea: 'member-area',
+      Admin: 'admin',
+    },
+  },
+};
 
 export default function RootNavigator() {
   return (
-    <NavigationContainer linking={Platform.OS === 'web' ? linking : undefined}>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <NavigationContainer
+      linking={Platform.OS === 'web' ? linking : undefined}
+    >
+      <Stack.Navigator
+        screenOptions={{ headerShown: false }}
+      >
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="About" component={AboutScreen} />
         <Stack.Screen name="TechNetwork" component={TechNetworkScreen} />

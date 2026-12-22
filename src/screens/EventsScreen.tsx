@@ -1,125 +1,129 @@
-import React, {
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
-
-import {
-  View,
-  Text,
-  ActivityIndicator,
-} from 'react-native';
+import React from 'react';
+import { Text, Linking } from 'react-native';
 
 import ScreenLayout from '../components/ScreenLayout';
-import EventCard from '../components/EventCard';
-
-import {
-  SectionTitle,
-  s,
-} from '../components/ui';
-
-import useLayout from '../hooks/useLayout';
-
-import { getEvents } from '../services/eventService';
-import { toEventItem } from '../utils/events';
-import { useAuth } from '../auth/AuthContext';
-
-import type { ApiClubEvent } from '../types';
+import { Card, SectionTitle, Link, s } from '../components/ui';
 
 export default function EventsScreen() {
 
-  const { wide } = useLayout();
-  const { user } = useAuth();
+  const EVENTS_CONTENT = {
+    title: 'Red Tigers Events',
 
-  const [events, setEvents] =
-    useState<ApiClubEvent[]>([]);
+    subtitle: 'Connect Through Technology and Sports',
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+    description:
+      'Red Tigers organizes professional, technical and sporting events to bring together members, IT professionals, entrepreneurs, companies and cricket enthusiasts.',
 
-  const loadEvents = useCallback(async () => {
+    purpose:
+      'Our events are designed to encourage professional exchange, networking, knowledge sharing and community participation.',
 
-    setLoading(true);
-    setError('');
+    categories: [
+      {
+        title: 'Professional Networking Events',
+        description:
+          'Meet professionals, entrepreneurs and companies to exchange ideas and build professional relationships.',
+      },
+      {
+        title: 'Technical Meetups',
+        description:
+          'Participate in technology-focused discussions, professional exchanges and knowledge-sharing sessions.',
+      },
+      {
+        title: 'Technology Workshops',
+        description:
+          'Explore technical topics and collaborative learning through structured workshops.',
+      },
+      {
+        title: 'Entrepreneur Meetings',
+        description:
+          'Connect with entrepreneurs, startups and professionals to discuss ideas and potential collaborations.',
+      },
+      {
+        title: 'Cricket Training',
+        description:
+          'Participate in cricket training sessions that encourage teamwork and sporting development.',
+      },
+      {
+        title: 'Friendly Cricket Matches',
+        description:
+          'Enjoy community cricket matches that promote sportsmanship and strengthen relationships between players.',
+      },
+      {
+        title: 'Cricket Tournaments',
+        description:
+          'Participate in sporting tournaments that bring together cricket teams and communities.',
+      },
+      {
+        title: 'Community and Collaboration Events',
+        description:
+          'Build connections with companies, universities, associations and institutions through collaborative activities.',
+      },
+    ],
 
-    try {
+    closing:
+      'For event participation, professional networking and collaboration enquiries, please contact the Red Tigers association.',
 
-      const data = await getEvents();
-
-      console.log('EVENTS RESPONSE:', data);
-
-      setEvents(data ?? []);
-
-    } catch (e) {
-
-      console.error('EVENTS ERROR:', e);
-
-      setError(
-        e instanceof Error
-          ? e.message
-          : 'Unable to load events'
-      );
-
-    } finally {
-
-      setLoading(false);
-    }
-
-  }, []);
-
-  useEffect(() => {
-    void loadEvents();
-  }, [loadEvents, user?.role]);
+    email: 'business@yaazhtech.com',
+  };
 
   return (
     <ScreenLayout>
 
-      <SectionTitle title="Upcoming Events" />
+      <SectionTitle title={EVENTS_CONTENT.title} />
 
-      {loading && (
-        <ActivityIndicator size="large" />
-      )}
+      <Card style={{ padding: 22, gap: 12 }}>
 
-      {!!error && (
-        <Text style={{ color: 'red' }}>
-          {error}
+        <Text style={s.title}>
+          {EVENTS_CONTENT.subtitle}
         </Text>
-      )}
 
-      {!loading && !error && events.length === 0 && (
         <Text style={s.body}>
-          No events available.
+          {EVENTS_CONTENT.description}
         </Text>
-      )}
 
-      <View
-        style={{
-          flexDirection: wide ? 'row' : 'column',
-          flexWrap: 'wrap',
-          gap: 14,
-        }}
-      >
+        <Text style={s.body}>
+          {EVENTS_CONTENT.purpose}
+        </Text>
 
-        {events.map((event) => (
+      </Card>
 
-          <View
-            key={event.eventId}
-            style={{
-              width: wide ? '32%' : '100%',
-            }}
-          >
+      <SectionTitle title="Event Categories" />
 
-            <EventCard
-             key={event.eventId}
-              event={toEventItem(event)}
-              detailed
-            />
+      {EVENTS_CONTENT.categories.map((category) => (
+        <Card
+          key={category.title}
+          style={{ padding: 22, gap: 8 }}
+        >
 
-          </View>
+          <Text style={s.title}>
+            {category.title}
+          </Text>
 
-        ))}
+          <Text style={s.body}>
+            {category.description}
+          </Text>
 
-      </View>
+        </Card>
+      ))}
+
+      <SectionTitle title="Event Enquiries" />
+
+      <Card style={{ padding: 22, gap: 10 }}>
+
+        <Text style={s.body}>
+          {EVENTS_CONTENT.closing}
+        </Text>
+
+        <Link
+          label="Contact Event Team"
+          onPress={() =>
+            Linking.openURL(
+              `mailto:${EVENTS_CONTENT.email}?subject=Event%20Enquiry`
+            )
+          }
+        />
+
+      </Card>
 
     </ScreenLayout>
   );
