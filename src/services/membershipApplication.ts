@@ -1,8 +1,8 @@
 import type { MembershipApplication as A } from '../types/membership';
-import type { Profile } from '../types';
+import type { ApiClubEvent, Profile } from '../types';
 
 const API_URL =
-  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
+  process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8044';
 
 // Backend enum mappings
 const INTEREST = {
@@ -24,10 +24,10 @@ const OCCUPATION = {
   other: 'OTHER',
 } as const;
 
-const PAYMENT = {
-  transfer: 'BANK_TRANSFER',
-  sepa: 'SEPA_DIRECT_DEBIT',
-} as const;
+// const PAYMENT = {
+//   transfer: 'BANK_TRANSFER',
+//   sepa: 'SEPA_DIRECT_DEBIT',
+// } as const;
 
 // Convert DD.MM.YYYY to YYYY-MM-DD
 const convertDateToISO = (date: string): string => {
@@ -74,7 +74,7 @@ const buildRegistrationPayload = (f: A) => ({
   company: f.employer?.trim() || '',
   jobTitle: f.jobTitle?.trim() || '',
 
-  paymentMethod: PAYMENT[f.paymentMethod],
+  //paymentMethod: PAYMENT[f.paymentMethod],
 
   privacyAccepted: f.acceptDataProtection,
   statutesAccepted: f.acceptStatutes,
@@ -258,4 +258,26 @@ export async function sendLoginOtp(
   );
 
   return data;
+}
+
+// ==========================
+// GET EVENTS FOR HOME AND EVENTS PAGE
+// ==========================
+export async function getEvents(): Promise<ApiClubEvent[]> {
+  const url = `${API_URL}/api/allEvents`;
+
+  console.log('EVENT API:', url);
+
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Unable to load events (${res.status}).`);
+  }
+
+  return await res.json();
 }

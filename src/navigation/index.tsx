@@ -8,6 +8,7 @@ import {
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 
 import type {
@@ -32,7 +33,14 @@ import AccountScreen from '../screens/AccountScreen';
 import MemberAreaScreen from '../screens/MemberAreaScreen';
 import AdminScreen from '../screens/AdminScreen';
 
+import {
+  DeleteAccountScreen,
+  PrivacyScreen,
+  SupportScreen,
+} from '../screens/PolicyScreens';
+
 const Tab = createBottomTabNavigator<TabParamList>();
+
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
@@ -52,6 +60,7 @@ const TABS: [
 function Tabs() {
   return (
     <Tab.Navigator
+      initialRouteName="Home"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.blue,
@@ -82,10 +91,18 @@ function Tabs() {
 }
 
 const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: [],
+  prefixes: [
+    'redtigersapp://',
+    'http://localhost:8081',
+  ],
+
   config: {
+    initialRouteName: 'Tabs',
+
     screens: {
       Tabs: {
+        initialRouteName: 'Home',
+
         screens: {
           Home: '',
           Events: 'events',
@@ -94,6 +111,7 @@ const linking: LinkingOptions<RootStackParamList> = {
           More: 'more',
         },
       },
+
       About: 'about',
       TechNetwork: 'tech-network',
       Contact: 'contact',
@@ -103,6 +121,9 @@ const linking: LinkingOptions<RootStackParamList> = {
       Account: 'account',
       MemberArea: 'member-area',
       Admin: 'admin',
+      Privacy: 'privacy',
+      DeleteAccount: 'deleteaccount',
+      Support: 'support',
     },
   },
 };
@@ -113,18 +134,75 @@ export default function RootNavigator() {
       linking={Platform.OS === 'web' ? linking : undefined}
     >
       <Stack.Navigator
-        screenOptions={{ headerShown: false }}
+        initialRouteName="Tabs"
+        screenOptions={{
+          headerShown: false,
+        }}
       >
-        <Stack.Screen name="Tabs" component={Tabs} />
-        <Stack.Screen name="About" component={AboutScreen} />
-        <Stack.Screen name="TechNetwork" component={TechNetworkScreen} />
-        <Stack.Screen name="Contact" component={ContactScreen} />
-        <Stack.Screen name="Legal" component={LegalScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Register" component={RegisterScreen} />
-        <Stack.Screen name="Account" component={AccountScreen} />
-        <Stack.Screen name="MemberArea" component={MemberAreaScreen} />
-        <Stack.Screen name="Admin" component={AdminScreen} />
+        <Stack.Screen
+          name="Tabs"
+          component={Tabs}
+        />
+
+        <Stack.Screen
+          name="About"
+          component={AboutScreen}
+        />
+
+        <Stack.Screen
+          name="TechNetwork"
+          component={TechNetworkScreen}
+        />
+
+        <Stack.Screen
+          name="Contact"
+          component={ContactScreen}
+        />
+
+        <Stack.Screen
+          name="Legal"
+          component={LegalScreen}
+        />
+
+        <Stack.Screen
+          name="Login"
+          component={LoginScreen}
+        />
+
+        <Stack.Screen
+          name="Register"
+          component={RegisterScreen}
+        />
+
+        <Stack.Screen
+          name="Account"
+          component={AccountScreen}
+        />
+
+        <Stack.Screen
+          name="MemberArea"
+          component={MemberAreaScreen}
+        />
+
+        <Stack.Screen
+          name="Admin"
+          component={AdminScreen}
+        />
+
+        <Stack.Screen
+          name="Privacy"
+          component={PrivacyScreen}
+        />
+
+        <Stack.Screen
+          name="DeleteAccount"
+          component={DeleteAccountScreen}
+        />
+
+        <Stack.Screen
+          name="Support"
+          component={SupportScreen}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

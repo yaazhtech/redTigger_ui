@@ -12,7 +12,7 @@ export const ASSOCIATION = {
 
 export const FEES = {
   currency: 'EUR',
-  annual: 30,            // per member and calendar year, full fee even when joining mid-year
+  annual: 0,            // per member and calendar year, full fee even when joining mid-year
   admission: 0,          // no admission fee
   firstEventWiesbaden: 5,
   dueDays: 28,           // due within four weeks after admission, then by 31 January

@@ -15,17 +15,13 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import useGo from '../hooks/useGo';
 
-import { euro } from '../utils/format';
-import { FEES } from '../constants/config';
-import { STUDENT_FEE } from '../constants/membershipConst';
-import { MEMBERSHIP_POINTS } from '../data/content';
+//import { MEMBERSHIP_POINTS } from '../data/content';
 import { colors } from '../constants/theme';
 
 export default function MembershipScreen() {
   const { user, loading } = useAuth();
   const go = useGo();
 
-  // Only approved members should see the member area.
   const isActiveMember =
     user?.membershipStatus === 'active';
 
@@ -62,30 +58,20 @@ export default function MembershipScreen() {
               fontWeight: '800',
             }}
           >
-            {euro(FEES.annual)}
-
-            <Text
-              style={{
-                color: colors.muted,
-                fontSize: 14,
-              }}
-            >
-              {' '}per year · no admission fee
-            </Text>
+            Free Membership
           </Text>
 
           <Text style={s.body}>
-            Students: {euro(STUDENT_FEE)} (free)
+            Join the Red Tigers Tech & Sports Network
+            at no cost.
           </Text>
 
           <Text style={s.body}>
-            The full annual fee is payable even if
-            you join during the year. It is due within{' '}
-            {FEES.dueDays / 7} weeks after admission,
-            then by 31 January each year.
+            Membership is free for students,
+            IT professionals and all other categories.
           </Text>
 
-          <Bullets items={MEMBERSHIP_POINTS} />
+          {/* <Bullets items={MEMBERSHIP_POINTS} /> */}
 
         </Card>
 

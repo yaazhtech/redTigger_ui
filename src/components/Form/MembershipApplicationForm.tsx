@@ -157,12 +157,32 @@ if (!otpVerified) {
   }
 };
   if (status === 'sent') {
-    return (
-      <Card style={{ padding: 22, gap: 8 }}>
-        <Text style={s.title}>Thank you, {f.fullName.split(' ')[0]}!</Text>
-        <Text style={s.body}>Your application is ready to send; please confirm it in your mail app. The board will decide on your admission{fee ? ` and then send the details for the €${fee} annual fee` : ' (students are free of charge)'}.</Text>
-      </Card>
-    );
+  return (
+    <Card style={{ padding: 22, gap: 14 }}>
+
+      <Text
+        style={{
+          color: '#C8102E',
+          fontSize: 24,
+          fontWeight: '800',
+        }}
+      >
+        Registration Successful!
+      </Text>
+
+      <Text style={s.body}>
+        Welcome to Red Tigers, {f.fullName}!
+      </Text>
+
+      <Text style={s.body}>
+        Your free membership is now active.
+        Please login using your registered email
+        and OTP.
+      </Text>
+
+    </Card>
+  );
+
   }
 
   return (
@@ -361,16 +381,27 @@ if (!otpVerified) {
       )}
       {f.category === 'other' && <Field label="What do you do?" value={f.occupation} onChangeText={set('occupation')} error={err.occupation} hint="e.g. founder, freelancer, sports coach" />}
 
-      <View style={{ backgroundColor: colors.tint, borderRadius: 12, padding: 14 }}>
-        <Text style={{ color: colors.navy2, fontSize: 22, fontWeight: '800' }}>{fee === 0 ? 'Free for students' : `${euro(fee)} per year`}</Text>
-        <Text style={[s.body, { fontSize: 12 }]}>{fee === 0 ? 'No annual fee for enrolled students.' : 'Due within 4 weeks after admission, then by 31 January each year. No admission fee.'}</Text>
-      </View>
-      {fee > 0 && (
-        <View style={{ gap: 6 }}>
-          <ChipGroup label="Payment method" options={PAYMENTS} value={f.paymentMethod} onChange={set('paymentMethod')} />
-          {f.paymentMethod === 'sepa' && <Text style={[s.body, { fontSize: 12 }]}>We do not collect bank details here. After admission you receive the SEPA mandate form to sign.</Text>}
-        </View>
-      )}
+     <View
+  style={{
+    backgroundColor: colors.tint,
+    borderRadius: 12,
+    padding: 14,
+  }}
+>
+  <Text
+    style={{
+      color: colors.navy2,
+      fontSize: 22,
+      fontWeight: '800',
+    }}
+  >
+    Free Membership
+  </Text>
+
+  <Text style={[s.body, { fontSize: 14 }]}>
+    Membership is free for all categories.
+  </Text>
+</View>
 
       <FormSection title="Consent" />
       <CheckRow label="I have read the privacy information and agree that my data is processed for my application and membership (GDPR / BDSG)." value={f.acceptDataProtection} onChange={set('acceptDataProtection')} error={err.acceptDataProtection} />

@@ -2,197 +2,391 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   Pressable,
   Linking,
   StyleSheet,
 } from 'react-native';
 
+import {
+  FontAwesome5,
+  MaterialCommunityIcons,
+} from '@expo/vector-icons';
+
 import useGo from '../hooks/useGo';
-import { FontAwesome5, MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import Brand from './Brand';
 import useLayout from '../hooks/useLayout';
+
 import { ASSOCIATION as A } from '../constants/config';
-import { colors, maxWidth } from '../constants/theme';
+import { maxWidth } from '../constants/theme';
 
-type IconName = React.ComponentProps<typeof Icon>['name'];
- type SocialIconName = keyof typeof FontAwesome5.glyphMap;
+type SocialIcon =
+  keyof typeof FontAwesome5.glyphMap;
 
-
-const SOCIAL: [IconName, string][] = [
-  ['linkedin', 'linkedin'],
-  ['youtube', 'youtube'],
-  ['twitter', 'x'],
-  ['instagram', 'instagram'],
+const SOCIAL_LINKS: {
+  name: string;
+  icon: SocialIcon;
+  url: string;
+}[] = [
+  {
+    name: 'Google',
+    icon: 'google',
+    url: 'https://www.google.com/search?q=Yaazhtech+Software+Solutions+Pvt+Ltd+Reviews',
+  },
+  {
+    name: 'LinkedIn',
+    icon: 'linkedin-in',
+    url: 'https://www.linkedin.com/company/yaazhtech-germany/posts/?feedView=all',
+  },
+  {
+    name: 'Facebook',
+    icon: 'facebook-f',
+    url: 'https://www.facebook.com/profile.php?id=61577051264886',
+  },
+  {
+    name: 'YouTube',
+    icon: 'youtube',
+    url: 'https://www.youtube.com/@YaazhtechSoftwareMedia',
+  },
+  {
+    name: 'Instagram',
+    icon: 'instagram',
+    url: 'https://www.instagram.com/yaazhtechsoftware/',
+  },
 ];
 
 export default function Footer() {
   const { phone } = useLayout();
   const go = useGo();
 
- 
-const SOCIAL_LINKS: {
-  name: string;
-  icon: SocialIconName;
-  url: string;
-  color: string;
-}[] = [
-  {
-    name: 'google',
-    icon: 'google',
-    url: 'https://www.google.com/search?q=Yaazhtech+Software+Solutions+Pvt+Ltd+Reviews',
-    color: '#ffffff',
-  },
-  {
-    name: 'linkedin',
-    icon: 'linkedin-in',
-    url: 'https://www.linkedin.com/company/yaazhtech-germany/posts/?feedView=all',
-    color: '#ffffff',
-  },
-  
-  {
-    name: 'facebook',
-    icon: 'facebook-f',
-    url: 'https://www.facebook.com/profile.php?id=61577051264886',
-    color: '#ffffff',
-  },
-  {
-    name: 'youtube',
-    icon: 'youtube',
-    url: 'https://www.youtube.com/@YaazhtechSoftwareMedia',
-    color: '#ffffff',
-  },
-  {
-    name: 'instagram',
-    icon: 'instagram',
-    url: 'https://www.instagram.com/yaazhtechsoftware/',
-    color: '#ffffff',
-  },
-];
-
   return (
-    <View style={{ backgroundColor: colors.navy, marginTop: 34 }}>
+    <View style={styles.footer}>
+
       <View
         style={[
-          s.row,
-          phone && {
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            gap: 14,
-            paddingVertical: 20,
-          },
+          styles.container,
+          phone && styles.mobileContainer,
         ]}
       >
-        <Brand small />
 
-        <Text
+        {/* RED TIGERS BRAND */}
+        <View
           style={[
-            s.tag,
-            phone && {
-              borderLeftWidth: 0,
-              paddingLeft: 0,
-            },
+            styles.brandColumn,
+            phone && styles.mobileBrand,
           ]}
         >
-          {A.tagline}
-        </Text>
+          <View style={styles.brandRow}>
+            <Image
+              source={require('../../assets/images/logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
 
-      <View style={s.socialContainer}>
-  {SOCIAL_LINKS.map((social) => (
-    <Pressable
-      key={social.name}
-      accessibilityRole="link"
-      accessibilityLabel={social.name}
-      style={s.soc}
-      onPress={() => {
-        void Linking.openURL(social.url).catch((error) => {
-          console.warn('Unable to open social link:', error);
-        });
-      }}
-    >
-      <FontAwesome5
-        name={social.icon}
-        size={18}
-        color={social.color}
-      />
-    </Pressable>
-  ))}
-</View>
+            <View style={styles.brandText}>
+              <Text style={styles.brandName}>
+                Red Tigers
+              </Text>
 
-        <View style={s.loc}>
-          <Icon name="map-marker" size={18} color="#fff" />
-          <Text style={s.locText}>{A.seat}</Text>
+              <Text style={styles.brandSubtitle}>
+                Tech & Sports Network
+              </Text>
+            </View>
+          </View>
+
+          <Text style={styles.tagline}>
+            Connect. Collaborate. Grow.
+          </Text>
+
+          {!phone && (
+            <View style={styles.location}>
+              <MaterialCommunityIcons
+                name="map-marker"
+                size={16}
+                color="#FFFFFF"
+              />
+
+              <Text style={styles.locationText}>
+                {A.seat}
+              </Text>
+            </View>
+          )}
         </View>
+
+        {/* QUICK LINKS + SOCIAL MEDIA */}
+        <View
+          style={[
+            styles.linksContainer,
+            phone && styles.mobileLinks,
+          ]}
+        >
+
+          {/* QUICK LINKS */}
+          <View style={styles.linkColumn}>
+            <Text style={styles.heading}>
+              Quick Links
+            </Text>
+
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => go('Privacy')}
+            >
+              <Text style={styles.link}>
+                Privacy Policy
+              </Text>
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => go('Contact')}
+            >
+              <Text style={styles.link}>
+                Support
+              </Text>
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => go('Legal')}
+            >
+              <Text style={styles.link}>
+                Legal & Statutes
+              </Text>
+            </Pressable>
+          </View>
+
+          {/* SOCIAL MEDIA */}
+          <View style={styles.socialColumn}>
+            <Text style={styles.heading}>
+              Social Media
+            </Text>
+
+            <View style={styles.socialRow}>
+              {SOCIAL_LINKS.map((social) => (
+                <Pressable
+                  key={social.name}
+                  accessibilityRole="link"
+                  accessibilityLabel={social.name}
+                  style={styles.socialButton}
+                  onPress={() => {
+                    void Linking.openURL(social.url)
+                      .catch(console.warn);
+                  }}
+                >
+                  <FontAwesome5
+                    name={social.icon}
+                    size={phone ? 13 : 17}
+                    color="#FFFFFF"
+                  />
+                </Pressable>
+              ))}
+            </View>
+          </View>
+
+        </View>
+
+        {/* MOBILE LOCATION */}
+        {phone && (
+          <View style={styles.mobileLocation}>
+            <MaterialCommunityIcons
+              name="map-marker"
+              size={14}
+              color="#FFFFFF"
+            />
+
+            <Text style={styles.locationText}>
+              {A.seat}
+            </Text>
+          </View>
+        )}
+
       </View>
 
-      <Pressable
-        onPress={() => go('Legal')}
-        style={s.legalBar}
-      >
-        <Text style={s.legal}>
-          {A.name} ({A.status}) · Non-profit association ·
-          Statutes & legal info
+      {/* COPYRIGHT */}
+      <View style={styles.bottomBar}>
+        <Text style={styles.copyright}>
+          © {new Date().getFullYear()} Red Tigers
+          {' '}Tech & Sports Network
         </Text>
-      </Pressable>
+
+        <Text style={styles.bottomText}>
+          Non-profit association · e.V. in formation
+        </Text>
+      </View>
+
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  row: {
+const styles = StyleSheet.create({
+
+  footer: {
+    backgroundColor: '#790C0C',
+    marginTop: 8,
+    width: '100%',
+    flexShrink: 0,
+  },
+
+  container: {
+    width: '100%',
+    maxWidth,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    gap: 24,
+  },
+
+  mobileContainer: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 8,
+  },
+
+  brandColumn: {
+    flex: 1,
+    gap: 5,
+  },
+
+  mobileBrand: {
+    flex: 0,
+    alignItems: 'center',
+    gap: 4,
+  },
+
+  brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
+  },
+
+  logo: {
+    width: 46,
+    height: 46,
+  },
+
+  brandText: {
+    gap: 1,
+    flexShrink: 1,
+  },
+
+  brandName: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '800',
+  },
+
+  brandSubtitle: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  tagline: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontStyle: 'italic',
+  },
+
+  linksContainer: {
+    flex: 2,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'flex-start',
     gap: 24,
-    minHeight: 84,
-    justifyContent: 'space-between',
-    maxWidth,
+  },
+
+  mobileLinks: {
+    flex: 0,
     width: '100%',
-    alignSelf: 'center',
-    paddingHorizontal: 20,
+    gap: 12,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: '#FFFFFF33',
   },
 
-  tag: {
-    color: '#fff',
+  linkColumn: {
+    flex: 1,
+    gap: 2,
+  },
+
+  socialColumn: {
+    flex: 1,
+    gap: 5,
+  },
+
+  heading: {
+    color: '#FFFFFF',
     fontSize: 14,
-    borderLeftWidth: 1,
-    borderLeftColor: '#ffffff44',
-    paddingLeft: 24,
+    fontWeight: '700',
+    marginBottom: 2,
   },
 
-  soc: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    backgroundColor: '#ffffff22',
+  link: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    paddingVertical: 3,
+  },
+
+  socialRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 5,
+  },
+
+  socialButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 7,
+    backgroundColor: '#FFFFFF22',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  loc: {
+  location: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
   },
 
-  locText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
+  mobileLocation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
   },
 
-  legalBar: {
-    backgroundColor: '#730b0b',
-    padding: 10,
-  },
-
-  legal: {
-    color: '#f3f4f5',
+  locationText: {
+    color: '#FFFFFF',
     fontSize: 12,
+  },
+
+  bottomBar: {
+    backgroundColor: '#650909',
+    borderTopWidth: 1,
+    borderTopColor: '#FFFFFF33',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    alignItems: 'center',
+    gap: 2,
+  },
+
+  copyright: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '600',
     textAlign: 'center',
   },
-  socialContainer: {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: 10,
-},
+
+  bottomText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    textAlign: 'center',
+  },
+
 });

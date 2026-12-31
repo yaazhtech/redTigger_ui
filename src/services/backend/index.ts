@@ -3,7 +3,7 @@ import { createSpringBackend } from './spring';
 
 export const apiUrl = (
   process.env.EXPO_PUBLIC_API_URL ||
-  'http://localhost:8080'
+  'http://localhost:8044'
 ).replace(/\/+$/, '');
 
 export const isMock = false;

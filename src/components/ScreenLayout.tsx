@@ -32,25 +32,29 @@ export default function ScreenLayout({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {/* PAGE CONTENT */}
         {bare ? (
           children
         ) : (
           <View
             style={{
-              flex: 1,
+              flexGrow: 1,
               maxWidth,
               width: '100%',
               alignSelf: 'center',
               paddingHorizontal: phone ? 16 : 24,
-              paddingTop: 26,
+              paddingTop: phone ? 16 : 26,
+              paddingBottom: phone ? 12 : 20,
             }}
           >
             {children}
           </View>
         )}
-      </ScrollView>
 
-      <Footer />
+        {/* DYNAMIC FOOTER */}
+        <Footer />
+
+      </ScrollView>
     </View>
   );
 }

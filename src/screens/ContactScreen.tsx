@@ -129,47 +129,9 @@ export default function ContactScreen() {
         </Card>
       ))}
 
-      {/* YAAZHTECH INFORMATION */}
-      <SectionTitle title={YAAZHTECH_INFO.title} />
+     
 
-      <Card style={{ padding: 22, gap: 10 }}>
-
-        <Text style={s.body}>
-          {YAAZHTECH_INFO.description}
-        </Text>
-
-        <Text style={s.body}>
-          {YAAZHTECH_INFO.details}
-        </Text>
-
-        <Text style={s.title}>
-          {YAAZHTECH_INFO.founder}
-        </Text>
-
-        <Text style={s.body}>
-          {YAAZHTECH_INFO.designation}
-        </Text>
-
-        <Link
-          label="Visit YaazhTech Website"
-          onPress={() => openWebsite(YAAZHTECH_INFO.website)}
-        />
-
-        <Link
-          label={YAAZHTECH_INFO.email}
-          onPress={() => openEmail(YAAZHTECH_INFO.email)}
-        />
-
-      </Card>
-
-      {/* CLOSING MESSAGE */}
-      <Card style={{ padding: 22, gap: 8 }}>
-
-        <Text style={s.body}>
-          {CONTACT_CONTENT.closing}
-        </Text>
-
-      </Card>
+     
 
     </ScreenLayout>
   );

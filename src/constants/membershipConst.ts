@@ -3,7 +3,8 @@ import type { Category, CricketLevel, Interest, PaymentMethod } from '../types/m
 
 /** Students are free. NOTE: make this official in the fee schedule (members' meeting). */
 export const STUDENT_FEE = 0;
-export const feeFor = (c: Category) => (c === 'student' ? STUDENT_FEE : FEES.annual);
+
+export const feeFor = (_c: Category): number => 0;
 
 export const CATEGORIES: { key: Category; label: string; hint: string }[] = [
   { key: 'student', label: 'Student', hint: 'Enrolled at a university / Hochschule · free' },

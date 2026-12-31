@@ -16,6 +16,9 @@ export type RootStackParamList = {
   Account: undefined;
   MemberArea: undefined;
   Admin: undefined;
+  Privacy: undefined;
+  DeleteAccount: undefined;
+  Support: undefined;
 };
 /** Every route name the app can navigate to (tab or stack screen). */
 export type AppRoute = keyof TabParamList | Exclude<keyof RootStackParamList, 'Tabs'>;
