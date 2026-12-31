@@ -67,12 +67,6 @@ export function getAdminEvents():
   return request('/getAllAdminEvents');
 }
 
-// GET EVENTS FOR HOME AND EVENTS PAGE
-export function getEvents():
-  Promise<ApiClubEvent[]> {
-
-  return request('/allEvents');
-}
 
 // GET EVENT BY ID
 export function getEventById(

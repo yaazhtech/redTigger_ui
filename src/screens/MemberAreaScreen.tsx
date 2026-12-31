@@ -1,53 +1,150 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+
 import ScreenLayout from '../components/ScreenLayout';
 import EventCard from '../components/EventCard';
 import RoleBadge from '../components/RoleBadge';
 import RequireRole from '../auth/RequireRole';
+
 import { useAuth } from '../auth/AuthContext';
 import { Card, SectionTitle, Bullets, s } from '../components/ui';
+
 import useLoad from '../hooks/useLoad';
 import { backend } from '../services/backend';
 import { toEventItem } from '../utils/events';
-import { FEES } from '../constants/config';
-import { euro } from '../utils/format';
 
 function Content() {
   const { user } = useAuth();
-  const year = new Date().getFullYear();
-  const { data } = useLoad(() => backend.listEvents(), [user?.id]);
+
+  const { data } = useLoad(
+    () => backend.listEvents(),
+    [user?.id]
+  );
+
   if (!user) return null;
-  const paid = user.feePaidYear === year;
-  const mine = (data ?? []).filter((e) => e.membersOnly).map(toEventItem);
+
+  const mine = (data ?? [])
+    .filter((e) => e.membersOnly)
+    .map(toEventItem);
+
   return (
     <ScreenLayout>
-      <SectionTitle title="Member area" />
-      <View style={{ gap: 14 }}>
-        <Card style={{ padding: 22, gap: 6 }}>
-          <Text style={s.title}>Welcome, {user.fullName || user.email}</Text>
+      <SectionTitle title="Member Area" />
+
+      <View style={{ gap: 16 }}>
+
+        {/* Welcome Section */}
+        <Card style={{ padding: 22, gap: 10 }}>
+          <Text style={s.title}>
+            Welcome, {user.fullName || user.email}
+          </Text>
+
           <RoleBadge role={user.role} />
+
+          <Text style={s.body}>
+            Welcome to the Red Tigers Tech & Sports Network.
+            Stay connected with our community, explore
+            association activities and participate in
+            members-only events.
+          </Text>
         </Card>
-        <Card style={{ padding: 22, gap: 6 }}>
-          <Text style={s.title}>Membership fee {year}</Text>
-          <Text style={[s.body, { color: paid ? '#17743a' : '#9a5b00', fontWeight: '700' }]}>{paid ? 'Paid. Thank you!' : `${euro(FEES.annual)} due`}</Text>
-          {!paid && <Text style={s.body}>Due within {FEES.dueDays / 7} weeks after admission, then by 31 January. Pay by bank transfer or SEPA direct debit to the association's account.</Text>}
+
+        {/* Membership Information */}
+        <Card style={{ padding: 22, gap: 10 }}>
+          <Text style={s.title}>
+            Your Membership
+          </Text>
+
+          <Text style={s.body}>
+            Association: Red Tigers Tech & Sports Network
+          </Text>
+
+          <Text style={s.body}>
+            Location: Wiesbaden, Germany
+          </Text>
+
+          <Text style={s.body}>
+            Membership Status: {user.membershipStatus}
+          </Text>
         </Card>
-        <Card style={{ padding: 22, gap: 6 }}>
-          <Text style={s.title}>Your rights as a member (statutes § 8)</Text>
-          <Bullets items={[
-            'Vote at the members\' meeting, which takes place at least once a year',
-            'Elect the board and the cash auditor, and approve the annual report',
-            'Give a written proxy; one member may hold at most two proxies',
-            'Take part by video conference or postal vote when the board allows it',
-          ]} />
+
+        {/* Member Rights */}
+        <Card style={{ padding: 22, gap: 10 }}>
+          <Text style={s.title}>
+            Your Rights as a Member
+          </Text>
+
+          <Bullets
+            items={[
+              "Participate in the members' meeting.",
+              "Exercise your voting rights.",
+              "Elect the board and the cash auditor.",
+              "Participate in the approval of the annual report.",
+              "Grant a written proxy according to the association's statutes.",
+              "Participate through video conference or postal voting when permitted by the board.",
+            ]}
+          />
         </Card>
-        <View style={{ gap: 10 }}>
-          <Text style={s.title}>Members-only events</Text>
-          {mine.length === 0 && <Text style={s.body}>No members-only events right now.</Text>}
-          {mine.map((e) => <EventCard key={e.id} event={e} detailed />)}
-        </View>
+
+        {/* Community Activities */}
+        <Card style={{ padding: 22, gap: 10 }}>
+          <Text style={s.title}>
+            Community Activities
+          </Text>
+
+          <Text style={s.body}>
+            Participate in the activities of Red Tigers
+            and connect with the association's community.
+          </Text>
+
+          <Bullets
+            items={[
+              'Technology and professional networking',
+              'Exchange of project and product ideas',
+              'Cricket training and sporting activities',
+              'Professional workshops and meetups',
+              'Entrepreneur and community meetings',
+            ]}
+          />
+        </Card>
+
+        {/* Members-only Events */}
+        <Card style={{ padding: 22, gap: 10 }}>
+          <Text style={s.title}>
+            Members-only Events
+          </Text>
+
+          <Text style={s.body}>
+            Explore upcoming activities reserved for
+            Red Tigers members.
+          </Text>
+
+          {mine.length === 0 ? (
+            <Text style={s.body}>
+              No members-only events are currently
+              scheduled. Upcoming activities will be
+              announced here.
+            </Text>
+          ) : (
+            mine.map((e) => (
+              <EventCard
+                key={e.id}
+                event={e}
+                detailed
+              />
+            ))
+          )}
+        </Card>
+
       </View>
     </ScreenLayout>
   );
 }
-export default function MemberAreaScreen() { return <RequireRole min="member"><Content /></RequireRole>; }
+
+export default function MemberAreaScreen() {
+  return (
+    <RequireRole min="member">
+      <Content />
+    </RequireRole>
+  );
+}
